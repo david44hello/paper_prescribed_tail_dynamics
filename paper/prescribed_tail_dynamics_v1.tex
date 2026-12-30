@@ -1,0 +1,591 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={The Galli--Lenci (2023) Atomic-Tail Theorem Fails: Integer Extensions of Exact Maps Can Have Any Ergodic Tail},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Integer extensions of exact maps can have any ergodic tail]{The Galli--Lenci (2023) Atomic-Tail Theorem Fails: Integer Extensions of Exact Maps Can Have Any Ergodic Tail}
+\author{Dave Goel}
+\subjclass[2020]{Primary 37A40; Secondary 37A20, 60J50, 60G50}
+\keywords{exact endomorphism, K-automorphism, tail sigma-algebra, integer extension, skew product, infinite ergodic theory, random walk}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25774256}{December 30, 2026, 02:45 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/GVPTT.LXMPH}{mathpreprints.org/GVPTT.LXMPH}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+An integer extension of a map adds an integer to each point and
+updates it along the orbit by a measurable function of the point.
+Its tail consists of the events that can be read from the state at
+every later time. Galli and Lenci (2023, Theorems 2.3 and 2.5)
+assert that the tail is always atomic when the base is exact, and
+likewise for the lifted future when the base is a K-automorphism.
+A construction of Aaronson and Lema\'nczyk (2005) already yields
+atomless tails on which time acts trivially. We show that atomicity
+fails even for conservative extensions all of
+whose positive powers are ergodic, and that
+the dynamics on the tail can be prescribed. Any two commuting
+probability automorphisms, the second of them ergodic, occur
+together on the tail of a conservative extension, the first as time
+and the second as vertical translation. By a second construction every
+ergodic nonsingular automorphism occurs as time on the tail of an
+integer extension of an exact probability-preserving map; the
+extension constructed for this is not conservative. For countable abelian
+fibers over an exact probability-preserving map we characterize
+atomicity of the tail by the total variation of displacement laws and a
+cohomology equation.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/GVPTT.LXMPH}{mathpreprints.org/GVPTT.LXMPH} and \href{https://github.com/david44hello/paper_prescribed_tail_dynamics/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-30, 02:45 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25774256}{doi:10.5281/zenodo.25774256} (latest \href{https://doi.org/10.5281/zenodo.25774255}{25774255}) \textperiodcentered{} \href{https://github.com/david44hello/paper_prescribed_tail_dynamics/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_prescribed_tail_dynamics/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+Let $T_0$ be a measurable map of a probability space $(X,\mu)$
+and let $a:X\to\mathbb Z$ be measurable. The integer extension
+\[
+                    T(x,p)=(T_0x,\,p+a(x))
+\]
+acts on $X\times\mathbb Z$ with the infinite measure
+$\mu\times$ counting. Suppose that $T_0$ forgets its starting
+point completely, in the sense that no nonconstant observable can
+be read from every future state $T_0^nx$. What can still be read from
+every future state of the extension?
+
+This information is the \emph{tail}. For an endomorphism $T$ of a
+standard measure space with sigma-algebra $\mathcal A$ it is
+$\bigcap_{n\ge0}T^{-n}\mathcal A$, and exactness of $T$ means
+that the tail is trivial modulo null sets. For an
+automorphism we use the K-property relative to an algebra
+$\mathcal B$ with $T^{-1}\mathcal B\subset\mathcal B$,
+$\bigvee_{n\ge0}T^n\mathcal B=\mathcal A$ and trivial
+$\bigcap_{n\ge0}T^{-n}\mathcal B$. In either setting we use
+the corresponding intersection as the tail. In a countable
+extension the specified algebra upstairs includes the whole
+fiber coordinate. Thus, over a K-automorphism with algebra
+$\mathcal B_0$, the cocycle $a$ is $\mathcal B_0$-measurable and
+the \emph{lifted future} is generated by $\mathcal B_0$ and $p$.
+We describe the tail with its null sets,
+or equivalently after replacing the ambient measure by an
+equivalent probability. Its restricted measure need not be
+sigma-finite. The tail is \emph{atomic} if, modulo null sets, it is
+generated by a countable partition into sets of positive measure.
+
+Galli and Lenci \cite[Theorem~2.3]{GL} assert that the tail is atomic
+for every fiber-surjective extension of an exact map with countable
+fibers. Their Theorem~2.5 asserts the same for the lifted future of
+fiber-bijective extensions of K-automorphisms, and their
+Corollaries~2.4 and~2.6 pass to bases whose own tail is atomic.
+A construction of Aaronson and Lema\'nczyk \cite{AL} already contradicts
+atomicity in this generality, by extensions in which time acts trivially
+on the tail. We show that atomicity fails even for conservative
+extensions all of whose positive powers are ergodic, and that
+the dynamics on the tail can be prescribed.
+
+We say that the tail is a copy of $(Y,\nu)$, with time acting by $S$
+and vertical translation by one acting by $U$, if there is a
+measurable map $y$ from the extension to $Y$ with three properties.
+It generates the tail modulo null sets. Its law, under a probability
+equivalent to the measure of the extension, is equivalent to $\nu$.
+Almost everywhere $y(T(x,p))=S\,y(x,p)$ and $y(x,p+1)=U\,y(x,p)$.
+Automorphisms are measurable bijections with measurable inverse. A
+probability automorphism preserves the probability $\nu$, and a
+nonsingular automorphism preserves its measure class. A map is conservative if it
+has no wandering set of positive measure.
+
+\begin{theorem}\label{thm:conservative}
+Let $R,B$ be commuting probability automorphisms of a standard
+probability space $(Y,\nu)$, with $R$ ergodic. There is an exact
+probability endomorphism with a conservative measure-preserving
+integer extension whose tail is a copy of $Y$. Time acts on this
+tail by $B$, and vertical translation by one acts by $R^{-1}$.
+The same holds for a K-automorphism with its specified algebra.
+In both examples the cocycle is measurable on the base algebra,
+which is the specified one in the K case, and takes values in
+$\{-1,0,1\}$. For every
+$m\ge1$ the $m$th power of either extension is ergodic if and
+only if $B^m$ is ergodic.
+\end{theorem}
+
+In particular one may prescribe any ergodic probability
+automorphism for the time action by taking $R=B$. Taking an
+irrational circle rotation gives conservative, totally ergodic
+extensions with atomless tail. To prescribe the vertical action $U$
+itself, take $R=U^{-1}$.
+
+In the next theorem the prescribed transformation need only preserve
+the measure class, while the base still preserves a probability.
+The base is a one-sided stationary process. Its two-sided system is the
+natural extension, whose specified algebra is generated by the
+coordinates from time zero on.
+
+\begin{theorem}\label{thm:nonsingulartail}
+Let $B$ be any ergodic nonsingular automorphism of a standard
+probability space $(Y,\nu)$ and $m\in\mathbb Z$. There is
+an exact probability-preserving endomorphism with a
+measure-preserving integer extension whose tail is a copy of $Y$,
+with time acting by $B^m$ and translation by one in the fiber
+acting by $B^{-1}$. The same tail occurs for the lifted future
+of the corresponding two-sided system with a K base.
+In particular $m=1$ realizes $B$ as time on the tail.
+For $m=0$ the extension is conservative. For $m\ne0$ the fiber
+position after $n$ steps tends to infinity in absolute value as
+$n\to\infty$, almost everywhere.
+\end{theorem}
+
+Finally we determine when the tail is atomic. Let $T_0$ be an exact
+probability-preserving endomorphism on
+$(X,\mu)$, $H$ a countable abelian group and $a:X\to H$
+measurable. Write $T(x,p)=(T_0x,p+a(x))$, with counting measure
+in the fiber. Put $s_n=\sum_{j=0}^{n-1} a\circ T_0^j$.
+For every bounded measurable $g$ on $X$ define a finite signed or
+complex measure $\rho_{n,g}$ on $X\times H$ as the image of
+$g\,d\mu$ by $x\mapsto(T_0^n x,s_n(x))$. These are the displacement
+laws, weighted by the initial multiplier $g$. Write $V_h$ for
+translation by $h$ in the second coordinate and set
+\[
+  K=\left\{h\in H:\
+     \|\rho_{n,g}-(V_h)_*\rho_{n,g}\|_{\rm TV}\xrightarrow[n\to\infty]{}0
+                      \text{ for every bounded }g\right\}.
+\]
+Here $\|\cdot\|_{\rm TV}$ is total variation norm. This subgroup
+is defined using only the base dynamics and the cocycle.
+
+\begin{proposition}\label{prop:atomtest}
+The tail of $T$ is atomic if and only if, in $H/K$ and for almost
+every $x$,
+\[
+       a(x)=c+b(x)-b(T_0x)\pmod K
+\]
+for some constant $c\in H/K$ and measurable $b:X\to H/K$.
+In that case the tail is generated by $p+b(x)$ modulo $K$,
+and time translates this coordinate by $c$.
+\end{proposition}
+
+\begin{table}[ht]
+\caption{Realizations of tails of integer extensions of exact maps. In the
+first row $S$ is any ergodic nonsingular automorphism of $(Y,\nu)$, in
+the second $R$ and $B$ are commuting probability automorphisms with $R$
+ergodic, in the third $B$ is any ergodic nonsingular automorphism and
+$m$ an integer. In the first row the construction starts from an exact
+integer extension of a probability-preserving map, and we apply
+\cite{AL} with generator $S^{-1}$, so that translation by one acts
+by $S$.}\label{tab:tails}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & Time on & Vertical & Base probability & Extension \\
+ & the tail & action & preserved & conservative \\
+\midrule
+\cite[Corollary~2.2(4)]{AL}, after Zimmer & identity & $S$ & if $S$ preserves $\nu$ & if the initial one is \\
+Theorem~\ref{thm:conservative} & $B$ & $R^{-1}$ & yes & yes \\
+Theorem~\ref{thm:nonsingulartail} & $B^m$ & $B^{-1}$ & yes & exactly when $m=0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Where the general argument stops.}
+Under the hypotheses of \cite{GL} every tail event of positive measure
+has a projection of full measure in the base, and its measure is
+therefore at least that of the base. The lower bound immediately
+after (11) on page 6 of the published version, or after (3.4)
+in the post-publication version arXiv:2203.11822v3, applies this to a
+decreasing intersection of tail events that may all have infinite
+measure. Continuity from above would need one of them to have finite
+measure. In the circle example, preimages
+under $y$ of nested dyadic intervals shrinking to a point all
+have infinite measure while the intersection is null.
+The ambient measure is sigma-finite. In this example its restriction to
+the tail assigns infinite measure to every nonnull event.
+
+\paragraph{Scope.}
+The examples address the general decomposition statements and their
+proof. They do not settle the applications to specific billiards, and
+we make no claim about any particular billiard. Theorem~\ref{thm:conservative}
+does show that conservativity and ergodicity of all positive powers do
+not by themselves make the lifted tail trivial. For recurrent
+hyperbolic maps in two dimensions under geometric hypotheses, including
+a class of aperiodic Lorentz gases, Canestrari and Lenci \cite{CL} prove
+a decomposition into K-mixing components by a separate geometric
+argument.
+
+\paragraph{Relation to earlier work.}
+This paper builds on a construction of Aaronson and Lema\'nczyk, who
+credit its essential form to Zimmer \cite{Zi}. They distinguish the
+transformation induced by time on the
+tail from the associated action by translations of the fiber
+\cite[\S1]{AL}. By \cite[Proposition~2.1, equation~(2), and
+Corollary~2.2(4)]{AL} every ergodic nonsingular action of the fiber
+group occurs as the associated action, with time acting on the tail by
+the identity. Applied to the lazy walk and an atomless space, their
+construction already contradicts the general atomicity assertion.
+Such an extension is not ergodic, because every tail event
+is invariant. In our Theorem~\ref{thm:conservative}, taking $B$ to be the
+identity gives their change of coordinates in the special case of a lazy
+walk; their group convention translates the fiber by the inverse, which
+accounts for the sign of $R$. We add the commuting time action,
+together with conservativity and the ergodicity criterion for every
+positive power, and give a direct verification.
+Theorem~\ref{thm:nonsingulartail} allows a prescribed nonsingular
+time action while retaining a probability-preserving base.
+
+\section{Idea of the proofs}\label{sec:idea}
+
+Both constructions start from a coordinate $y$ in $Y$ that can be
+recomputed from the state of the extension at any later time.
+
+For Theorem~\ref{thm:conservative} a lazy random walk on the integers
+moves a point $z\in Y$. At each step $z$ is moved by $B$, and in
+addition by the power of $R$ that the walk prescribes, while the fiber
+coordinate $p$ adds up the steps of the walk. Then $y=R^{-p}z$ does not
+feel the walk and simply advances by $B$. Since $B$ is invertible, $y$
+can be read from every future, so it belongs to the tail. Conversely, a
+tail event does not change when finitely many steps are permuted, and
+so depends only on $y$ and $p$. Laziness removes $p$, because the start
+$p$ with first step $1$ and the start $p+1$ with first step $0$, with
+the same $y$ and the same later steps, lead to the same state. The base sees $z$ and the walk but not $p$. Its
+tail events are those tail events upstairs that are invariant under
+vertical translation, hence under $R$, and they are trivial by
+ergodicity. Recurrence of the walk gives conservativity, and
+an event invariant under a power of the extension lies in the tail, where
+that power acts as a power of $B$.
+
+For Theorem~\ref{thm:nonsingulartail} independent steps would in general
+not preserve a probability on the base, since $B$ need not preserve any
+probability equivalent to $\nu$.
+Instead $z$ moves along its $B$-orbit by a Markov chain whose
+transition probabilities are chosen so that $\nu$ is stationary, by
+balancing the two directions of each edge. The
+coordinate $p$ records the moves minus a drift $m$, and $y=B^{-p}z$
+advances by $B^m$. Given $y$, what remains is a
+nearest-neighbor walk on $\mathbb Z$ with variable conductances. Since
+$\nu$ is a probability, the conductances cannot grow too fast, so the
+resistance to infinity is infinite on both sides and every bounded
+harmonic function is constant. The walk stays put with probability at
+least one half, which excludes tail information depending on time. So
+nothing but $y$ survives.
+
+For Proposition~\ref{prop:atomtest} a weak star compactness argument
+identifies $K$ with the group of vertical translations that act trivially
+on the tail. The quotient $H/K$ acts ergodically on the tail, and
+the tail is atomic exactly when it is generated by a single orbit of
+atoms. The coordinate $p+b(x)$ modulo $K$ then labels the atom.
+
+\section{A conservative realization}\label{sec:conservative}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conservative}]
+Work on a Borel model of $(Y,\nu)$ on which $R$ and $B$ are commuting
+Borel automorphisms, after removing a null set.
+Let $\omega$ be a sequence of independent identically distributed
+steps with probabilities $1/4,1/2,1/4$ at $-1,0,1$ respectively.
+Write $L$ for the left shift and $s_n=\sum_{t=0}^{n-1}\omega_t$.
+Use the product of the step law with $\nu$ and, upstairs, also
+counting measure on $\mathbb Z$. For one-sided sequences
+indexed from zero define
+\[
+ T_0(\omega,z)=(L\omega,BR^{\omega_0}z),\qquad
+ T(\omega,z,p)=(L\omega,BR^{\omega_0}z,p+\omega_0).
+\]
+The maps preserve these measures. Each restriction to a first
+symbol is a bimeasurable bijection onto the corresponding
+entire target, scaling the measure by a positive constant.
+Thus images and inverse images respect the completed algebras
+and null sets. The action on the countable fiber is a bijection
+at every base point, and the cocycle $\omega_0$ is measurable on the
+base algebra. So $T_0$ and $T$ are bimeasurable and two-sided
+nonsingular and $T$ is fiber-bijective, as \cite{GL} requires.
+
+Write $y=R^{-p}z$. This coordinate change preserves the product
+measure. The extension in the new coordinates is
+\[
+             (\omega,y,p)\longmapsto(L\omega,By,p+\omega_0).
+\]
+For every $n$ the time-$n$ data recover $y$ since $B$ is
+invertible. Conversely let $A$ be a tail event. It is invariant
+modulo null sets under every finite permutation of the steps,
+since the data at all sufficiently large times are unchanged.
+At each fixed $p$ and almost every $y$ its section is therefore
+null or conull. Indeed the permutations are countable. Given
+a cylinder, that is, an event depending on finitely many coordinates,
+approximate the section in measure by another
+cylinder and move the first one by a permutation off the
+coordinates of the second. Independence and arbitrarily small
+approximation error show that the section is independent of
+every cylinder and hence of itself.
+
+It follows that $1_A=F(y,p)$ almost everywhere. Starting with
+$p$ and first step $1$, or with $p+1$ and first step $0$, take
+the same $y$ and subsequent steps. These two samples have the
+same time-one data. Both first symbols have positive probability,
+so measurability of $A$ at time one gives $F(y,p)=F(y,p+1)$
+almost everywhere. This holds simultaneously for all $p$.
+Thus the entire tail is generated by $y$, with the stated
+actions. A tail event on the base pulls back to one upstairs
+fixed by vertical translations. Ergodicity of $R$ makes it
+trivial, proving exactness of the base.
+
+For the invertible version take two-sided sequences with the
+same formulas and use $\mathcal B_0=\sigma(z,\omega_t:t\ge0)$
+on the base and its lift $\mathcal B=\mathcal B_0\vee\sigma(p)$
+upstairs. The cocycle $\omega_0$ is $\mathcal B_0$-measurable.
+The inverse images lie in the respective algebras,
+and their forward images generate the full algebras by recovery
+of the past letters. The tails are precisely the pullbacks of
+the one-sided tails, since forgetting the negative coordinates
+identifies the indicated algebras and all their inverse images
+with the one-sided ones. This gives the K-property of the base
+and the asserted tail upstairs.
+
+Both extensions are conservative. Almost every walk returns
+to its initial level infinitely often. Indeed after removing
+zero steps we have a simple symmetric walk. Starting from one
+it hits zero before $M>1$ with probability $1-1/M$ by the
+linear difference equation with boundary values one and zero.
+The finite interval is exited almost surely by independent trials
+of runs of $M$ steps. Apply symmetry and restart after each
+return. On any fixed level the first-return transformation
+preserves the finite measure there. For the two-sided walk
+this follows by partitioning into return times and using
+backward recurrence as well. For the one-sided walk the
+first-return system is a factor of this one. Poincar\'e
+recurrence on each level proves conservativity.
+
+Finally, in the one-sided case every $T^m$-invariant event
+belongs to the tail, by using times that are multiples of $m$.
+This is also true in the two-sided case. Restrict the invariant
+event to $p=p_0$ and induce $T^m$ there. The walk returns to
+its level at multiples of $m$ in both directions. Indeed at
+each visit, a run of $m$ subsequent zero steps suffices to hit
+the level at a multiple of $m$. Try at successive visits spaced
+at least $m$ apart, using the same positive conditional success
+probability each time. Apply the same argument backwards.
+The induced map is invertible and preserves the probability
+on this level. The algebra generated by $y$ and the future
+letters on the level is mapped into itself by inverse images of the
+induced map, since return times are determined by those letters. Its forward images under the
+induced map generate the full level algebra. From the future
+at the $j$th preceding return one recovers all letters from
+that return to the present by counting $j$ forward returns.
+These intervals exhaust the past.
+An invariant event for this probability map belongs to the
+future algebra. Indeed approximate its indicator by functions
+of these forward images and compose each by the corresponding
+positive iterate, preserving the error. Thus the invariant
+event is $\mathcal B$-measurable on every level. Invariance
+under $T^m$ puts it in the tail. The description of that tail
+proves the ergodicity assertion.
+\end{proof}
+
+\paragraph{The atomicity assertions.}
+For atomless $Y$ this contradicts the atomicity assertions
+in \cite[Theorems~2.3 and 2.5]{GL}. It also contradicts those in
+\cite[Corollaries~2.4 and 2.6]{GL}, which contain the exact and K
+cases.
+
+\section{Nonsingular time actions over a probability-preserving base}
+\label{sec:nonsingulartail}
+
+Here the prescribed transformation need only preserve the
+measure class. We use a stationary Markov chain instead of
+independent increments in order to keep the base probability
+preserving. As usual, the tail factor is specified up to measure
+class, for instance using an equivalent probability on the
+extension before taking its image.
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonsingulartail}]
+Work on an invertible Borel model. Take the finite measure
+$\theta=\frac14(\nu\wedge(B^{-1})_*\nu)$, using the smaller
+density with respect to the sum of the two measures. Put
+\[
+  p_+=\frac{d\theta}{d\nu},\qquad
+  p_-=\frac{d B_*\theta}{d\nu},\qquad p_0=1-p_+-p_- .
+\]
+Both move probabilities are strictly positive and at most
+$1/4$ almost everywhere. From $z$ choose a label
+$t\in\{1,-1,0\}$ with these respective probabilities and move
+to $B^t z$. The measure $\nu$ is stationary by the displayed
+choice, which balances the two orientations of each edge.
+Keep the labels even for periodic $B$. Use as base the
+one-sided stationary process of the states and outgoing labels,
+with left shift. The state and the chosen label specify the
+next state. On the integer coordinate $p$ add $t-m$ at this
+step, preserving counting measure. The one-sided maps split
+according to the three first labels into invertible branches
+onto the whole target modulo null sets. On each branch the
+inverse recovers the preceding state by $B^{-t}$ and the
+preceding fiber by subtraction. The branch image law is
+equivalent to the target law by positivity and nonsingularity.
+
+Set $y=B^{-p}z$ at time zero. It advances by $B^m$, and hence
+is read from every future. To see there is no additional tail,
+condition on $y$ and let
+\[
+                   q_n=p_n+mn,\qquad z_n=B^{q_n}y .
+\]
+For every $q\in\mathbb Z$ write $w_q(y)=d((B^{-q})_*\nu)/d\nu(y)$.
+At each starting address $p$ the law of $y$ is $(B^{-p})_*\nu$, which
+is equivalent to $\nu$ with density $w_p$. Give the starting addresses
+strictly positive weights $\lambda_p$ with sum one. Given $y$, the
+address $p$ then has conditional probability
+\[
+       \frac{\lambda_p w_p(y)}{\sum_{j\in\mathbb Z}\lambda_j w_j(y)},
+\]
+so almost every conditional law has all initial
+addresses of positive probability. For fixed $y$ this is a
+Markov walk on $\mathbb Z$ with transition kernel $P_y$ from
+$q$ to $q+t$ with probabilities $p_t(B^q y)$, where
+$p_{\pm1}=p_\pm$. The labels can
+be recovered by differencing. Thus any tail test of the
+extension gives, for almost every $y$, a test in the future
+tail of this walk. The countably many future descriptions
+hold simultaneously by disintegration.
+
+We verify triviality of that walk tail. The conductances
+\[
+ c_q(y)=w_q(y)p_+(B^q y)=w_{q+1}(y)p_-(B^{q+1}y)
+\]
+are equal in the two formulas since both densities represent
+$(B^{-q})_*\theta$. Almost surely
+$\sum_q w_q(y)/(1+|q|)^2<\infty$ by integration. Hence
+$\sum_{q\ge0}1/c_q(y)$ and $\sum_{q<0}1/c_q(y)$ both diverge
+by Cauchy--Schwarz applied to the harmonic series.
+A bounded harmonic function is constant since the successive
+differences times $c_q(y)$ are constant. The same difference
+formula on a finite interval gives recurrence: starting at
+$1$ the probability of reaching $N$ before $0$ equals
+$(1/c_0)/\sum_{q=0}^{N-1}(1/c_q)$, which tends to zero.
+Exit from each finite interval occurs almost surely by
+positivity. Translate and reflect this argument at each site.
+
+For a bounded tail test, its conditional expectation given
+the history through $q_n$ is $f_n(q_n)$ by the Markov property,
+with uniformly bounded $f_n$ satisfying $f_n=P_y f_{n+1}$
+at every site. Since $P_y=(I+Q_y)/2$ for a stochastic kernel
+$Q_y$, the norm of $P_y^k-P_y^{k+1}$ on bounded functions
+tends to zero. Indeed the binomial coefficients normalized
+to a probability and their shift differ in $\ell^1$ by twice
+the largest mass, tending to zero. Compare $P_y^{k+1}f_{n+k+1}$
+and $P_y^k f_{n+k+1}$ to get $f_n=f_{n+1}$. Thus all are one
+constant by harmonicity, and martingale convergence proves the
+test constant for that $y$.
+
+The tail is therefore exactly the algebra generated by $y$.
+Every base tail test lifts to a function of $y$ invariant under
+vertical translation, hence is constant by ergodicity of $B$.
+This proves exactness. For the two-sided stationary chain take
+the algebra of states and labels from time zero forward.
+Its forward images generate the full algebra, and its decreasing
+preimages have trivial intersection by the one-sided argument.
+Adjoining the current integer to that future gives precisely
+the lifted tail already computed, by pulling the one-sided
+system back on the future coordinates.
+
+For $m=0$ recurrence gives infinitely many returns to each
+starting level. The first-return map preserves probability there
+by inducing on the invertible two-sided extension, so Poincar\'e
+recurrence gives conservativity there and on the one-sided
+factor. For $m\ne0$, exactness gives base ergodicity. The steps have
+mean zero, since the two edge masses are equal:
+\[
+      \int(p_+-p_-)\,d\nu=\theta(Y)-B_*\theta(Y)=0 .
+\]
+Thus $p_n/n\to-m$ almost surely
+by Birkhoff. This proves the last assertions.
+\end{proof}
+
+\section{A criterion for countable abelian fibers}\label{sec:atomtest}
+
+\begin{proof}[Proof of Proposition~\ref{prop:atomtest}]
+Write $\mathcal A$ for the full algebra upstairs and
+$\mathcal T$ for the tail. The norm in the definition of $K$
+is the supremum of
+\[
+ \left|\int g(x)\big(F(x,0)-F(x,h)\big)\,d\mu(x)\right|
+\]
+over the unit ball of $L^\infty(T^{-n}\mathcal A)$, by writing
+$F=F_n\circ T^n$. These balls are nested weak star compact
+sets. Indeed each algebra $T^{-n}\mathcal A$ has sigma-finite
+restricted measure, using preimages of the levels. Conditional
+expectation on it is thus a weak star continuous projection.
+The functional uses an integrable test, so the norms decrease
+to the supremum over the intersection, the unit ball for
+$\mathcal T$. Since the tail is preserved by all vertical
+translations, $K$ is exactly the kernel of the vertical action
+on $\mathcal T$.
+
+That action is ergodic by the argument of
+\cite[\S1, Proposition~1.2]{AL}.
+Indeed for a vertically invariant tail function $F=F_n\circ T^n$,
+every $F_n$ is vertically invariant too by commutation and
+measure preservation. Thus $F$ is a base tail function and
+hence constant. If the tail is atomic, its positive atoms
+therefore form one orbit. By commutativity the stabilizer of
+each is $K$. Label them equivariantly by $H/K$. The atom
+coordinate is $p+b(x)$ modulo $K$ by vertical equivariance.
+Time induces an automorphism of the tail, since pullback by
+$T$ is injective and carries $\mathcal T$ onto itself by its
+definition as a decreasing intersection. It commutes with
+translations and so acts by a constant translation. This
+gives the stated equation.
+
+Conversely the equation makes $p+b(x)$ modulo $K$ readable
+from every future. For any bounded tail function $F=F_n\circ T^n$
+each $F_n$ is invariant under $K$ as before. Thus $F$ belongs
+to the tail on the quotient $X\times H/K$. Passing to this countable
+quotient preserves null sets, as one sees by taking sections, also when
+$K$ is infinite. In the coordinates
+$(x,p+b(x))$ this system is the product of $T_0$ with translation
+by $c$. At each fixed second coordinate a tail event there
+has a section in every $T_0^{-n}$ of the base algebra, so that
+section is null or conull. This proves the assertion.
+\end{proof}
+
+In the definition of $K$ the initial multiplier $g$ matters.
+For the one-sided fair bit shift and $a=x_0-x_1$ in
+$\mathbb Z/2\mathbb Z$, the displacement $x_0-x_n$ is uniform
+given the future from time $n$ whenever $n\ge1$. Yet $p+x_0$
+is invariant, and translation by one moves this tail variable.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{AL} J.~Aaronson and M.~Lema\'nczyk, Exactness of Rokhlin endomorphisms and weak mixing of Poisson boundaries, in: Algebraic and Topological Dynamics, Contemp. Math. 385, Amer. Math. Soc., 2005, pp. 77--87. arXiv:math/0409252v4.
+\bibitem{CL} G.~Canestrari and M.~Lenci, K-mixing for aperiodic Lorentz gases, preprint, 2026. arXiv:2607.24498v1.
+\bibitem{GL} D.~Galli and M.~Lenci, Extensions of exact and K-mixing dynamical systems, J. Stat. Phys. 190 (2023), article 21. doi:10.1007/s10955-022-03039-6. Post-publication version arXiv:2203.11822v3.
+\bibitem{Zi} R.~J. Zimmer, Amenable ergodic group actions and an application to Poisson boundaries of random walks, J. Funct. Anal. 27 (1978), 350--372.
+\end{thebibliography}
+
+\end{document}
